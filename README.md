@@ -1,221 +1,241 @@
-# 🎩 AD Bot — Мистер Шляпа
+# MrHat Bot
 
-> *"Эй, Гаррисон, твой сервер мёртв. Совсем мёртв."* — Mr. Hat
+> Telegram bot for IT departments: Active Directory, GLPI, VMware, Network, Printers — all in one chat interface.
 
-A secure, enterprise-grade Telegram bot for managing Active Directory users and groups from the convenience of Telegram. Built with Python 3.11+, aiogram 3.x, and PowerShell automation on Windows Server.
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://python.org)
+[![aiogram 3.x](https://img.shields.io/badge/aiogram-3.x-blue.svg)](https://docs.aiogram.dev/)
 
-## 📢 Recent Updates (2026-02-10)
-
-- 🌐 **Network Center** — inventory, scanning presets, host cards, and enrichment
-- 🧠 **Host Enrichment** — AD/GLPI/vCenter/DNS data with caching and scheduled refresh
-- 🖨️ **Printers** — monitoring queues, spooler control, and job management
-- 🔧 **Telemetry** — enrichment reports and source coverage summaries
-- 📚 **Docs refreshed** — updated architecture + network modules
-
-👉 **Details:** [CHANGELOG.md](CHANGELOG.md) | [Mr Hat Chronicles](docs/MR_HAT_CHRONICLES.md)
+MrHat gives your IT team a single Telegram interface to manage Active Directory users, groups, servers, GPOs, GLPI tickets, VMware VMs, network inventory, and printers — without switching between 6 different admin consoles.
 
 ## Features
 
-### Active Directory Management
-- **User Management**: Create, disable, enable, unlock, and reset passwords for AD accounts
-- **Group Management**: Add/remove users from groups, browse groups with pagination, list group members
-- **GPO Management**: List GPOs, view GPO reports and settings
-- **User Search**: Find users by login, name, or email address
-- **User Sessions**: Track active user logons and sessions (via event logs)
+| Module | What it does |
+|--------|-------------|
+| **Active Directory** | Create/disable/enable/unlock users, reset passwords, manage groups, browse GPOs, multi-domain |
+| **Servers** | List DCs and member servers, view user sessions, read event logs, remote reboot |
+| **GLPI** | Search tickets, create tickets, knowledge base, project management, assignment tracking |
+| **VMware vCenter** | Browse VMs by datacenter/host, power control, snapshot lifecycle |
+| **Network Center** | Host inventory, nmap scan presets (fast/normal/deep), host enrichment from AD/GLPI/vCenter/DNS |
+| **Printers** | List print servers, manage queues, control spooler, monitor jobs |
+| **Security** | RBAC (superadmin/admin/operator), input validation, audit trail, rate limiting |
 
-### Server Management
-- **List Servers**: View all domain controllers and member servers
-- **User Sessions**: See connected users on a specific server
-- **Event Monitoring**: View critical system events with filtering
-- **Server Control**: Reboot servers remotely
+## Quick Start
 
-### VMware vSphere Integration
-- **VM Listing**: Browse virtual machines with status and resource info
-- **Power Management**: Start, stop, restart, or shutdown VMs
-- **Snapshot Management**: Create, list, revert, and delete VM snapshots
-
-### Knowledge Management
-- **GLPI Knowledge Base**: Search and view IT service management articles
-
-### Network Center
-- **Host Inventory**: Database of known hosts, tags, and segments
-- **Scan Presets**: Fast/Normal/Deep presets with segment filters
-- **Host Cards**: Ports, DNS, OS guess, suspicious ports highlight
-- **Auto-Tagging**: PC-* / PRN-* patterns to classify computers and printers
-- **Enrichment**: AD/GLPI/vCenter/DNS with cached results
-- **Reports**: Coverage summary by source (AD/GLPI/VMware/DNS)
-
-### Printers
-- **Printer Inventory**: List printers and queues
-- **Jobs**: View, remove, and manage print jobs
-- **Spooler Control**: Restart/pause/resume spooler
-- **Monitoring**: Basic health checks
-
-### Infrastructure
-- **Multi-Domain Support**: Manage multiple AD domains simultaneously
-- **Audit Logging**: SQLite-based audit trail of all operations with timestamps
-- **Role-Based Access Control**: Superadmin access model for fine-grained authorization
-- **Secure Credentials**: Environment-based configuration, service account support
-- **Async First**: Built on aiogram 3.x with full async/await support
-- **Stateful Operations**: FSM (Finite State Machine) for multi-step user creation workflows
-
-## Requirements
-
-- **Python**: 3.11 or higher
-- **Windows Server**: With Active Directory module installed
-- **PowerShell**: 5.0+ (for AD cmdlet support)
-- **Telegram Bot Token**: From [@BotFather](https://t.me/BotFather)
-- **Active Directory Credentials**: Service account with appropriate AD permissions
-- **SQLite**: (included via aiosqlite)
-
-## Installation
-
-### 1. Clone or Download the Project
+### 1. Clone
 
 ```bash
-git clone https://github.com/yourusername/ad_bot.git
-cd ad_bot
+git clone https://github.com/GamichPro/mrhat-bot.git
+cd mrhat-bot
 ```
 
-### 2. Create Virtual Environment (Recommended)
+### 2. Install
 
 ```bash
 python -m venv venv
-venv\Scripts\activate.bat
-```
-
-On PowerShell:
-```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-```
-
-### 3. Install Dependencies
-
-```bash
+venv\Scripts\activate     # Windows
+# source venv/bin/activate  # Linux/macOS
 pip install -r requirements.txt
 ```
 
-### 4. Configure Environment Variables
-
-Copy `.env.example` to `.env` and update with your values:
+### 3. Configure
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env`:
+Edit `.env` — minimum required:
 
 ```env
-# Telegram Bot
-BOT_TOKEN=123456789:AABBccDDeeFFggHHiiJJkkLLmmNNooPPqqR
-BOT_SUPERADMIN_IDS=111111111,222222222
+BOT_TOKEN=your_bot_token_from_botfather
+BOT_OWNER_ID=your_telegram_id
+BOT_SUPERADMIN_IDS=your_telegram_id
 
-# Active Directory
 AD_DOMAIN=corp.example.com
 AD_SERVER=dc01.corp.example.com
 AD_BASE_OU=OU=Users,DC=corp,DC=example,DC=com
-AD_SERVICE_USER=CORP\svc-adbot
-AD_SERVICE_PASSWORD=S3cureP@ssw0rd!
-AD_POWERSHELL_PATH=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
-AD_OPERATION_TIMEOUT=30
-AD_DEFAULT_PASSWORD_LENGTH=16
-AD_FORCE_CHANGE_PASSWORD=true
-
-# VMware vCenter (optional, for /vms commands)
-VCENTER_SERVER=vcenter.corp.example.com
-VCENTER_USER=bot@vsphere.local
-VCENTER_PASSWORD=VCenterPassword123
-
-# GLPI Knowledge Base (optional, for /kb commands)
-GLPI_URL=https://glpi.corp.example.com
-GLPI_USER=telegram_bot
-GLPI_PASSWORD=GLPIPassword123
-GLPI_APP_TOKEN=glpi_api_token_here
-
-# Database
-DB_PATH=data/audit.db
-DB_AUDIT_RETENTION_DAYS=30
-DB_AUDIT_EXPORT_DIR=data/audit_archive
-DB_AUDIT_EXPORT_INTERVAL_HOURS=24
-DB_AUDIT_EXPORT_COMPRESS=true
-DB_AUDIT_EXPORT_KEEP_DAYS=90
-DB_MAINTENANCE_INTERVAL_HOURS=168
-DB_MAINTENANCE_ANALYZE=true
-
-# Logging
-LOG_LEVEL=INFO
-LOG_FILE=data/bot.log
 ```
 
-### 5. Verify PowerShell AD Module
+Optional integrations (enable by filling in credentials):
+- **GLPI**: `GLPI_URL`, `GLPI_USER`, `GLPI_PASSWORD`, `GLPI_APP_TOKEN`
+- **VMware**: `VCENTER_HOST`, `VCENTER_USER`, `VCENTER_PASSWORD`
+- **Multi-domain**: `AD_DOMAINS={"corp.example.com": {"label": "Corp", "base_ou": "DC=corp,DC=example,DC=com"}}`
+- **Network**: `NETWORK_SEGMENTS=[{"key": "office", "label": "Office", "cidr": "192.168.1.0/24"}]`
 
-Run on the target Windows Server:
+See [.env.example](.env.example) for all options.
+
+### 4. Prerequisites
+
+Windows Server with AD PowerShell module:
 
 ```powershell
-Import-Module ActiveDirectory
-Get-ADUser -Identity testuser
-```
-
-If this fails, install the AD module:
-
-```powershell
+Import-Module ActiveDirectory   # verify it works
+# If missing:
 Install-WindowsFeature -Name RSAT-AD-PowerShell
 ```
 
-### 6. Create Service Account (Optional but Recommended)
-
-Create a dedicated service account in Active Directory with minimal required permissions:
-
-```powershell
-New-ADUser -Name "AD Bot Service" -SamAccountName "svc-adbot" `
-  -UserPrincipalName "svc-adbot@corp.example.com" `
-  -PasswordNeverExpires $true -Enabled $true `
-  -Password (ConvertTo-SecureString "TempPassword!123" -AsPlainText -Force)
-```
-
-Grant necessary permissions:
-- Reset passwords
-- Enable/disable users
-- Unlock user accounts
-- Manage group membership
-
-## Running the Bot
-
-### Manual Start
+### 5. Run
 
 ```bash
 python -m bot.main
 ```
 
-Expected output:
+## Architecture
+
 ```
-2026-02-09 10:30:15 | INFO     | bot.main | Starting AD Management Bot
-2026-02-09 10:30:16 | INFO     | bot.main | Bot is ready. Polling started.
+Telegram User
+    |
+aiogram Dispatcher
+    |-- StrictPrivateAndDashboardMiddleware (scope guard)
+    |-- PublicGlpiOnlyMiddleware (GLPI public, admin features owner-only)
+    |-- RateLimitMiddleware
+    |-- AuthMiddleware + AuditMiddleware (per router)
+    |
+Handler --> ADService --> PowerShellRunner --> scripts/*.ps1
+                                                  |
+                                              JSON stdout
+                                                  |
+                                          OperationResult --> Telegram reply
 ```
 
-### Install as Windows Service (Recommended for Production)
+**Key design decisions:**
+- All AD operations execute PowerShell scripts that return `{"success": bool, "data": ..., "error": ...}`
+- Passwords never appear in `OperationResult.data` (returned as separate tuple element)
+- FSM (Finite State Machine) for multi-step workflows (user creation wizard)
+- All user input validated against regex patterns before reaching PowerShell
+- LDAP special characters escaped per RFC 4515
 
-The project includes a PowerShell script to register the bot as a Windows service:
+## Bot Commands
+
+### User Management
+| Command | Role | Description |
+|---------|------|-------------|
+| `/userinfo <login>` | Operator | User details, groups, sessions |
+| `/adduser` | Superadmin | Create new user (wizard) |
+| `/resetpw <login>` | Admin | Reset password |
+| `/disableuser <login>` | Admin | Disable account |
+| `/enableuser <login>` | Admin | Enable account |
+| `/unlockuser <login>` | Admin | Unlock locked account |
+
+### Search & Discovery
+| Command | Role | Description |
+|---------|------|-------------|
+| `/search <query>` | Operator | Search users by name/login |
+| `/find <query>` | Operator | Multi-tab search (users, groups, GPOs) |
+| `/groups [query]` | Operator | List security groups |
+| `/domainadmins` | Operator | List domain administrators |
+| `/gpolist` | Operator | List all GPOs |
+
+### Infrastructure
+| Command | Role | Description |
+|---------|------|-------------|
+| `/servers` | Operator | List servers |
+| `/vms [query]` | Operator | Browse VMs |
+| `/printers` | Operator | List print servers |
+| `/net` | Operator | Network inventory & scanning |
+| `/glpi` | Everyone | GLPI menu |
+
+### Administration
+| Command | Role | Description |
+|---------|------|-------------|
+| `/admin` | Owner | Admin menu |
+| `/health` | Operator | Bot status |
+| `/menu` | Operator | Main menu with domain selector |
+
+## Role Model
+
+| Role | Access |
+|------|--------|
+| **Owner** | Full access, bot management |
+| **Superadmin** | User creation, server reboot, debug |
+| **Admin** | Password resets, disable/enable, group management |
+| **Operator** | Read-only: search, view users/servers/VMs |
+
+Roles are assigned via `.env`:
+```env
+BOT_OWNER_ID=123456789
+BOT_SUPERADMIN_IDS=123456789
+BOT_ADMIN_IDS=123456789,987654321
+BOT_OPERATOR_IDS=123456789,987654321,111222333
+```
+
+## Project Structure
+
+```
+mrhat-bot/
+├── bot/
+│   ├── handlers/         # Telegram command handlers (10 modules)
+│   ├── middlewares/       # Auth, audit, rate limiting
+│   ├── models/            # Pydantic schemas
+│   ├── services/          # Business logic (AD, GLPI, network, etc.)
+│   ├── utils/             # Helpers, caching, callback parsing
+│   ├── webapp/            # Optional REST API
+│   └── main.py            # Entry point
+├── config/
+│   ├── settings.py        # Pydantic-settings configuration
+│   └── constants.py       # Callback actions, pagination, limits
+├── scripts/               # 40+ PowerShell scripts for AD/server/printer ops
+├── tests/                 # Pytest suite (mocked, no AD required)
+├── docs/                  # Architecture and guides
+├── .env.example           # Configuration template
+└── requirements.txt
+```
+
+## Running Tests
+
+Tests are fully mocked — no Windows Server or AD required:
+
+```bash
+pytest tests/ -v
+```
+
+## Deployment Options
+
+### Windows Service (recommended for production)
+
+Use [NSSM](https://nssm.cc/) to register as a Windows service:
 
 ```powershell
-# Run as Administrator
-.\scripts\install_service.ps1 -PythonPath "C:\path\to\venv\Scripts\python.exe" `
-  -BotPath "C:\path\to\ad_bot" `
-  -ServiceName "ADBotService"
+nssm install MrHatBot "C:\path\to\venv\Scripts\python.exe" "-m bot.main"
+nssm set MrHatBot AppDirectory "C:\path\to\mrhat-bot"
+nssm start MrHatBot
 ```
 
-After installation, manage the service via Services.msc or:
+### Webhook Mode
 
-```powershell
-# Start
-Start-Service -Name ADBotService
+Set in `.env` for production behind a reverse proxy:
 
-# Stop
-Stop-Service -Name ADBotService
-
-# View logs
-Get-EventLog -LogName Application -Source "ADBotService" -Newest 20
+```env
+BOT_WEBHOOK_URL=https://bot.example.com/webhook
+BOT_WEBHOOK_SECRET=your_random_secret
+BOT_WEBHOOK_HOST=0.0.0.0
+BOT_WEBHOOK_PORT=8443
 ```
 
-## Commands
+## Contributing
+
+Contributions are welcome! Please:
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes
+4. Push to the branch
+5. Open a Pull Request
+
+## Security
+
+If you discover a security vulnerability, please report it responsibly via [GitHub Issues](https://github.com/GamichPro/mrhat-bot/issues) with the `security` label, or email max@gamich.pro.
+
+**Do NOT** open a public issue for critical vulnerabilities — contact us directly.
+
+## License
+
+This project is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+
+You are free to use, modify, and distribute this software. If you run a modified version as a network service, you must make your source code available to users of that service.
+
+For commercial licensing options (proprietary modifications, SaaS redistribution without AGPL obligations), contact max@gamich.pro.
+
+---
+
+Built with Python, aiogram, and PowerShell. Made for IT teams who prefer chat over consoles.
