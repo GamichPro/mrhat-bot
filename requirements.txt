@@ -1,0 +1,17 @@
+aiogram>=3.3.0,<4.0.0
+pydantic-settings>=2.1.0
+python-dotenv>=1.0.0
+aiosqlite>=0.19.0
+
+# Webhook mode
+aiohttp>=3.9.0
+
+# Health check (optional, for memory stats)
+psutil>=5.9.0
+
+# Redis FSM storage (optional)
+# redis>=5.0.0
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.23.0
